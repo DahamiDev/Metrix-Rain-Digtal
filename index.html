@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matrix Infinity Rain</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js"></script>
+    //Loads the dat.GUI library
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: #000;
+        overflow: hidden;
+        font-family: "Courier New", monospace;
+      }
+
+      #canvas {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1;
+      }
+
+      .title {
+        position: absolute;
+        top: 20px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        color: #0f0;
+        font-size: 28px;
+        text-shadow: 0 0 10px #0f0;
+        z-index: 2;
+        font-weight: bold;
+        letter-spacing: 3px;
+      }
+
+      .instructions {
+        position: absolute;
+        bottom: 20px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        color: #0f0;
+        font-size: 14px;
+        z-index: 2;
+        opacity: 0.7;
+      }
+
+      .dg.ac {
+        z-index: 3 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="title">MATRIX INFINITY RAIN</div>
+    <canvas id="canvas"></canvas>
+    <div class="instructions">Use the controls panel to customize.</div>
+
+    <script>
+      // State configuration
+      const state = {
+        fps: 60, //frames per second
+        color: "#0f0",
+        charset: "0123456789ABCDEF",
+        size: 10,
+      };
+
+      // Initialize dat.GUI
+      const gui = new dat.GUI();
+      const fpsCtrl = gui.add(state, "fps").min(1).max(120).step(1);
+      gui.addColor(state, "color");
+      gui.add(state, "charset");
+      const sizeCtrl = gui.add(state, "size").min(1).max(120).step(1);
+
+      // Canvas setup
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+
+      // Variables
+      let w, h, p;
+
+      // Resize function
+      const resize = () => {
+        w = canvas.width = innerWidth;
+        h = canvas.height = innerHeight;
+        p = Array(Math.ceil(w / state.size)).fill(0);
+      };
+
+      // Event listeners
+      window.addEventListener("resize", resize);
+      sizeCtrl.onFinishChange((s) => resize());
+      resize(); // make sure
+
+      // Matrix rain animation
+      const draw = () => {
+        // Draws a transparent black layer to make letters fade slowly.
+        ctx.fillStyle = "rgba(0, 0, 0, 0.04)";
+        ctx.fillRect(0, 0, w, h);
+
+        // Set text color and font
+        ctx.fillStyle = state.color;
+        ctx.font = state.size + "px monospace";
+
+        // Draw characters
+        for (let i = 0; i < p.length; i++) {
+          // Randomly select a character from the charset
+          const randomChar = state.charset.charAt(
+            Math.floor(Math.random() * state.charset.length)
+          );
+
+          // Draw the character
+          ctx.fillText(randomChar, i * state.size, p[i] * state.size);
+
+          // Move the character down, reset if it goes beyond the screen
+          if (p[i] * state.size > h && Math.random() > 0.975) {
+            p[i] = 0; // when reastart we can see clearly
+          }
+
+          // Increment position
+          p[i]++;
+        }
+      };
+
+      // Animation loop with FPS control
+      let then = Date.now();
+      const interval = 1000 / state.fps;
+
+      const animate = () => {
+        requestAnimationFrame(animate);
+
+        const now = Date.now();
+        const delta = now - then;
+
+        if (delta > interval) {
+          then = now - (delta % interval);
+          draw();
+        }
+      };
+
+      // Start animation
+      animate();
+
+      // Update FPS when changed in GUI
+      fpsCtrl.onChange((value) => {});
+    </script>
+  </body>
+</html>
